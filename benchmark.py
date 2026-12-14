@@ -1,5 +1,12 @@
-import csv
 import os
+
+# One BLAS thread gives stable, comparable timings. Must be set before numpy
+# (and matplotlib, which imports numpy) is imported.
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+os.environ["MKL_NUM_THREADS"] = "1"
+
+import csv
 import statistics
 import time
 import tracemalloc
@@ -14,9 +21,12 @@ from solvers import SOLVERS
 
 NAMES = ["normal", "qr", "svd"]
 REPEATS = 5
+USE_MLFLOW = True
+MLFLOW_EXPERIMENT = "ls-solvers"
 
 
 def measure(solver, A, b):
+    solver(A, b)
     times = []
     for _ in range(REPEATS):
         t0 = time.perf_counter()
@@ -73,3 +83,18 @@ for j, (sweep, xkey) in enumerate([("vary_m", "m"), ("vary_n", "n")]):
 plt.tight_layout()
 plt.savefig("results/benchmark.png", dpi=150)
 print("saved results/benchmark.csv and results/benchmark.png")
+
+if USE_MLFLOW:
+    import mlflow
+    mlflow.set_experiment(MLFLOW_EXPERIMENT)
+    with mlflow.start_run(run_name="size"):
+        mlflow.set_tags({"study": "size", "level": "study", "blas_threads": "1"})
+        mlflow.log_params({"repeats": REPEATS})
+        mlflow.log_artifact("results/benchmark.csv")
+        mlflow.log_artifact("results/benchmark.png")
+        for r in rows:
+            with mlflow.start_run(run_name=f"size|{r['solver']}|m={r['m']}|n={r['n']}", nested=True):
+                mlflow.set_tag("study", "size")
+                mlflow.log_params({"sweep": r["sweep"], "m": r["m"], "n": r["n"], "solver": r["solver"]})
+                mlflow.log_metrics({"time_s": r["time_s"], "peak_mb": r["peak_mb"]})
+    print("logged to MLflow")

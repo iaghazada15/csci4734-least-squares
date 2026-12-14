@@ -1,0 +1,9 @@
+dtype,solver,slope p
+float64,normal,1.92
+float64,normal_lu,1.9
+float64,qr,0.96
+float64,svd,0.91
+float32,normal,1.58
+float32,normal_lu,1.8
+float32,qr,0.89
+float32,svd,0.85

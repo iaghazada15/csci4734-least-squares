@@ -22,3 +22,15 @@ for kappa in [1e2, 1e6, 1e10, 1e14]:
             print(f"  {name:7s} coef error = {err:.2e}")
         except np.linalg.LinAlgError:
             print(f"  {name:7s} FAILED")
+
+# Validation against the library solution (np.linalg.lstsq) on a
+# well-conditioned problem: every solver should agree to about 1e-14.
+A = make_matrix(200, 20, 1e2, rng)
+b = rng.normal(size=200)
+x_lib = SOLVERS["reference"](A, b)
+print("\ndifference from np.linalg.lstsq (kappa = 1e2):")
+for name in ["normal", "normal_lu", "qr", "qr_pivoted", "svd"]:
+    diff = np.linalg.norm(SOLVERS[name](A, b) - x_lib) / np.linalg.norm(x_lib)
+    print(f"  {name:10s} {diff:.1e}")
+    assert diff < 1e-10, f"{name} disagrees with the library solution"
+print("all solvers agree with the library")

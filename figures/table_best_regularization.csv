@@ -1,0 +1,7 @@
+data,method,best cutoff,test MSE
+"κ=1e+10, full rank",svd,1.0e-03,1.4e-06
+"κ=1e+10, full rank",ridge,1.0e-03,1.4e-06
+"κ=1e+10, full rank",ridge_normal,1.0e-03,1.4e-06
+"κ=1e+02, rank 40 of 50",svd,1.0e-15,4.3e-06
+"κ=1e+02, rank 40 of 50",ridge,3.2e-03,4.1e-06
+"κ=1e+02, rank 40 of 50",ridge_normal,3.2e-03,4.1e-06
